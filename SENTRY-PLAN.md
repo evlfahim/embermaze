@@ -40,4 +40,4 @@ Keep src/core pure and dependency-free; expose an EmberMaze class/ESM module so 
 - [x] 11. Add explicit .js/.ts extensions to all relative imports in src/core (or ship a compiled dist) so plain Node ESM import of src/core/index.ts works
 - [x] 12. Fix shiftSeed so prev/next day buttons preserve custom seeds sensibly (or document the fallback)
 - [x] 13. Document that best-time persistence only records wins, or record losses too
-- [ ] 14. Add a heat-pressure balance tweak (faster threshold or more embers per tick) so heat actually ends runs
+- [x] 14. Add a heat-pressure balance tweak (faster threshold or more embers per tick) so heat actually ends runs

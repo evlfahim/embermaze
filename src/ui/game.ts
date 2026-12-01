@@ -226,6 +226,7 @@ export class Game {
     if (now - this.lastEmberTick < EMBER_TICK_MS) return;
     this.lastEmberTick = now;
     spawnEmber(this.maze, this.embers, this.emberRng);
+    spawnEmber(this.maze, this.embers, this.emberRng);
     spreadEmbers(this.maze, this.embers, this.emberRng);
     const total = this.maze.cols * this.maze.rows;
     const pressure = heatPressure(this.embers.lit.size, total);

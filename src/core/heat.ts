@@ -7,9 +7,9 @@ export interface HeatThresholds {
 }
 
 export const DEFAULT_THRESHOLDS: HeatThresholds = {
-  warning: 35,
-  critical: 65,
-  max: 90,
+  warning: 30,
+  critical: 55,
+  max: 75,
 };
 
 export type HeatLevel = 'calm' | 'warning' | 'critical' | 'maxed';
