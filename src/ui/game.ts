@@ -4,6 +4,7 @@ import { createEmberState, spawnEmber, spreadEmbers, type EmberState } from '../
 import { heatPressure, heatLevel, DEFAULT_THRESHOLDS } from '../core/heat';
 import { createRng } from '../core/rng';
 import { scoreRun, formatTime } from '../core/score';
+import { findPath } from '../core/pathfinding';
 
 export interface GameOptions {
   cols?: number;
@@ -69,6 +70,8 @@ export class Game {
   private resizeHandler = () => this.resize();
   private lastScore = 0;
   private lastWon = false;
+  private suggestedPath: Array<{ x: number; y: number }> = [];
+  private reroute = false;
 
   constructor(root: HTMLElement, opts: GameOptions = {}) {
     this.seed = opts.seed ?? todaySeed();
@@ -94,6 +97,7 @@ export class Game {
           <div class="em-hud-item"><span class="em-label">Status</span><span id="em-status" class="em-value">Ready</span></div>
           <div class="em-hud-item"><span class="em-label">Time</span><span id="em-time" class="em-value">0.0s</span></div>
           <div class="em-hud-item"><span class="em-label">Score</span><span id="em-score" class="em-value">—</span></div>
+          <div class="em-hud-item em-reroute"><span class="em-label">Route</span><span id="em-reroute" class="em-value">—</span></div>
           <div class="em-hud-item em-heat">
             <span class="em-label">Heat</span>
             <div class="em-meter"><div id="em-meter-fill" class="em-meter-fill"></div></div>
@@ -163,6 +167,8 @@ export class Game {
     this.status = 'idle';
     this.lastScore = 0;
     this.lastWon = false;
+    this.suggestedPath = [];
+    this.reroute = false;
     const code = this.hud.querySelector('.em-seed code');
     if (code) code.textContent = this.seed;
     this.setStatus('Ready');
@@ -219,6 +225,8 @@ export class Game {
     this.emberRng = createRng(`${this.seed}-embers`);
     this.lastScore = 0;
     this.lastWon = false;
+    this.suggestedPath = [];
+    this.reroute = false;
   }
 
   private tickEmbers(now: number) {
@@ -311,7 +319,24 @@ export class Game {
     if (el) el.textContent = text;
   }
 
+  private updateReroute() {
+    const exit = this.maze.exit;
+    const lit = this.embers.lit;
+    const path = findPath(this.maze, this.player, exit, (x, y) => {
+      const idx = y * this.maze.cols + x;
+      return lit.has(idx) && !(x === exit.x && y === exit.y);
+    });
+    this.suggestedPath = path ?? [];
+    this.reroute = path === null;
+    const el = this.hud.querySelector<HTMLElement>('#em-reroute');
+    if (el) {
+      el.textContent = this.status === 'playing' ? (this.reroute ? 'Reroute!' : `${this.suggestedPath.length - 1} steps`) : '—';
+      el.dataset.state = this.reroute ? 'blocked' : 'clear';
+    }
+  }
+
   private updateHud() {
+    this.updateReroute();
     const t = this.hud.querySelector('#em-time');
     if (t) t.textContent = formatTime(this.elapsed);
     const s = this.hud.querySelector('#em-score');
@@ -382,6 +407,16 @@ export class Game {
       }
     }
     ctx.stroke();
+
+    if (this.suggestedPath.length > 1 && this.status === 'playing') {
+      ctx.fillStyle = this.reroute ? 'rgba(255, 90, 60, 0.9)' : 'rgba(120, 220, 255, 0.55)';
+      for (const p of this.suggestedPath) {
+        if (p.x === this.player.x && p.y === this.player.y) continue;
+        ctx.beginPath();
+        ctx.arc((p.x + 0.5) * cell, (p.y + 0.5) * cell, Math.max(1.5, cell * 0.09), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
     ctx.fillStyle = '#ffd166';
     ctx.beginPath();

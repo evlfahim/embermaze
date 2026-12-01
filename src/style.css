@@ -51,3 +51,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 .em-summary { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .em-summary-line { color: var(--text); }
 .em-summary-best { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+.em-reroute .em-value[data-state="blocked"] { color: #ff6a4d; animation: em-pulse 0.9s ease-in-out infinite; }
+.em-reroute .em-value[data-state="clear"] { color: #7ee0ff; }
+@keyframes em-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
