@@ -30,7 +30,7 @@ Keep src/core pure and dependency-free; expose an EmberMaze class/ESM module so 
 - [x] 1. npm create vite@latest . -- --template vanilla-ts; add vitest and configure npm test
 - [x] 2. create src/core with seeded RNG, maze generator, ember spread, heat pressure, and path-finding rules
 - [x] 3. write unit tests for deterministic daily seed, maze solvability, ember ignition, and heat-pressure thresholds
-- [ ] 4. build the browser UI shell with canvas rendering, HUD, and start/restart controls
+- [x] 4. build the browser UI shell with canvas rendering, HUD, and start/restart controls
 - [ ] 5. wire keyboard and touch input to player movement and ember/heat state
 - [ ] 6. add daily seed selection, run summary, score, and localStorage best-time persistence
 - [ ] 7. add ember spawning and corridor ignition loop with rerouting feedback
