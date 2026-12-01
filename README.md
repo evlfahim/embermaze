@@ -28,6 +28,7 @@ Open the printed URL (default `http://localhost:5173`).
 - The maze is generated from a seed string. By default the seed is the current date in `YYYY-MM-DD` format (local time), so every player gets the same maze each day.
 - The same seed always produces the same maze, ember sequence, and RNG stream (FNV-1a hash + mulberry32).
 - Use the prev/next day buttons to play previous or next days, or enter a custom seed in the seed field for a private/custom maze.
+- Prev/next buttons shift date seeds (YYYY-MM-DD) by calendar days. Custom seeds keep their identity via a day-offset suffix (e.g. `custom` → `custom-d1` → `custom-d2`), so prev/next still moves through days without discarding the custom seed.
 - Best time and score per seed are stored in `localStorage` under `embermaze:best:v1`.
 
 ## Project layout

@@ -5,6 +5,7 @@ import { heatPressure, heatLevel, DEFAULT_THRESHOLDS } from '../core/heat';
 import { createRng } from '../core/rng';
 import { scoreRun, formatTime } from '../core/score';
 import { findPath } from '../core/pathfinding';
+import { shiftSeed } from '../core/seed';
 
 export interface GameOptions {
   cols?: number;
@@ -20,15 +21,6 @@ const STORAGE_KEY = 'embermaze:best:v1';
 
 function todaySeed(): string {
   const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
-
-function shiftSeed(seed: string, days: number): string {
-  const d = new Date(`${seed}T00:00:00`);
-  if (isNaN(d.getTime())) return todaySeed();
-  d.setDate(d.getDate() + days);
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${mm}-${dd}`;
