@@ -1,0 +1,1 @@
+- 2026-12-01 08:22 Step 1 done: Scaffolded Vite vanilla-ts project into repo root (index.html, package.json, tsconfig.json, src/, public/), renamed package to embermaze, added vitest and "test": "vitest run" script. npm install succeeded; npm test passes (1 smoke test) and npm run build succeeds.
