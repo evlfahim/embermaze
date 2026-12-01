@@ -252,10 +252,11 @@ export class Game {
   }
 
   private recordBest() {
-    if (!this.lastWon) return;
+    // Record every finished run (win or loss). Best entry per seed is the
+    // highest-scoring run; ties broken by lower elapsed time.
     const bests = loadBests();
     const prev = bests[this.seed];
-    if (!prev || this.elapsed < prev.timeMs) {
+    if (!prev || this.lastScore > prev.score || (this.lastScore === prev.score && this.elapsed < prev.timeMs)) {
       bests[this.seed] = { timeMs: this.elapsed, score: this.lastScore };
       saveBests(bests);
     }
