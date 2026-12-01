@@ -27,7 +27,7 @@ TypeScript + Vite + Vitest, plain browser UI, no paid services
 Keep src/core pure and dependency-free; expose an EmberMaze class/ESM module so it can be embedded as a browser plugin, npm package, or iframe widget without the Vite app
 
 ## Steps
-- [ ] 1. npm create vite@latest . -- --template vanilla-ts; add vitest and configure npm test
+- [x] 1. npm create vite@latest . -- --template vanilla-ts; add vitest and configure npm test
 - [ ] 2. create src/core with seeded RNG, maze generator, ember spread, heat pressure, and path-finding rules
 - [ ] 3. write unit tests for deterministic daily seed, maze solvability, ember ignition, and heat-pressure thresholds
 - [ ] 4. build the browser UI shell with canvas rendering, HUD, and start/restart controls
