@@ -36,4 +36,4 @@ Keep src/core pure and dependency-free; expose an EmberMaze class/ESM module so 
 - [x] 7. add ember spawning and corridor ignition loop with rerouting feedback
 - [x] 8. add heat pressure meter and game-over/win states
 - [x] 9. run npm test and npm run build; fix failures and verify the built game locally
-- [ ] 10. write README with run instructions, daily-seed behavior, and how to wrap src/core as a plugin
+- [x] 10. write README with run instructions, daily-seed behavior, and how to wrap src/core as a plugin
