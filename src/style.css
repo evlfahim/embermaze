@@ -55,3 +55,15 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 .em-reroute .em-value[data-state="blocked"] { color: #ff6a4d; animation: em-pulse 0.9s ease-in-out infinite; }
 .em-reroute .em-value[data-state="clear"] { color: #7ee0ff; }
 @keyframes em-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.em-heat-level { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.em-heat-level[data-level="warning"] { color: #ffb347; }
+.em-heat-level[data-level="critical"] { color: #ff7a3c; }
+.em-heat-level[data-level="maxed"] { color: #ff3b30; animation: em-pulse 0.8s infinite alternate; }
+.em-canvas-wrap { position: relative; }
+.em-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(15, 12, 18, 0.72); border-radius: 12px; pointer-events: none; }
+.em-overlay[hidden] { display: none; }
+.em-overlay-title { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; }
+.em-overlay[data-state="won"] .em-overlay-title { color: #3ddc84; }
+.em-overlay[data-state="lost"] .em-overlay-title { color: #ff6a4d; }
+.em-overlay-sub { font-family: var(--mono); color: var(--text); font-size: 14px; }

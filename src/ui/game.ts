@@ -102,9 +102,10 @@ export class Game {
             <span class="em-label">Heat</span>
             <div class="em-meter"><div id="em-meter-fill" class="em-meter-fill"></div></div>
             <span id="em-heat-val" class="em-value">0%</span>
+            <span id="em-heat-level" class="em-heat-level">calm</span>
           </div>
         </div>
-        <div class="em-canvas-wrap"><canvas id="em-canvas"></canvas></div>
+        <div class="em-canvas-wrap"><canvas id="em-canvas"></canvas><div id="em-overlay" class="em-overlay" hidden></div></div>
         <div class="em-dpad" aria-label="Movement pad">
           <button class="em-dpad-btn em-dpad-up" data-dir="N" type="button" aria-label="Up">▲</button>
           <button class="em-dpad-btn em-dpad-left" data-dir="W" type="button" aria-label="Left">◀</button>
@@ -345,12 +346,35 @@ export class Game {
     const pressure = heatPressure(this.embers.lit.size, total);
     const fill = this.hud.querySelector<HTMLElement>('#em-meter-fill');
     const val = this.hud.querySelector('#em-heat-val');
+    const lvl = heatLevel(pressure, DEFAULT_THRESHOLDS);
     if (fill) {
       fill.style.width = `${pressure}%`;
-      const lvl = heatLevel(pressure, DEFAULT_THRESHOLDS);
       fill.dataset.level = lvl;
     }
     if (val) val.textContent = `${Math.round(pressure)}%`;
+    const lvlEl = this.hud.querySelector<HTMLElement>('#em-heat-level');
+    if (lvlEl) {
+      lvlEl.textContent = lvl;
+      lvlEl.dataset.level = lvl;
+    }
+    this.renderOverlay();
+  }
+
+  private renderOverlay() {
+    const el = this.hud.querySelector<HTMLElement>('#em-overlay');
+    if (!el) return;
+    if (this.status === 'won') {
+      el.hidden = false;
+      el.dataset.state = 'won';
+      el.innerHTML = `<div class="em-overlay-title">Victory</div><div class="em-overlay-sub">${formatTime(this.elapsed)} · score ${this.lastScore}</div>`;
+    } else if (this.status === 'lost') {
+      el.hidden = false;
+      el.dataset.state = 'lost';
+      el.innerHTML = `<div class="em-overlay-title">Run over</div><div class="em-overlay-sub">${formatTime(this.elapsed)} · score ${this.lastScore}</div>`;
+    } else {
+      el.hidden = true;
+      el.innerHTML = '';
+    }
   }
 
   private renderSummary() {
