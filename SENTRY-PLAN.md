@@ -37,7 +37,7 @@ Keep src/core pure and dependency-free; expose an EmberMaze class/ESM module so 
 - [x] 8. add heat pressure meter and game-over/win states
 - [x] 9. run npm test and npm run build; fix failures and verify the built game locally
 - [x] 10. write README with run instructions, daily-seed behavior, and how to wrap src/core as a plugin
-- [ ] 11. Add explicit .js/.ts extensions to all relative imports in src/core (or ship a compiled dist) so plain Node ESM import of src/core/index.ts works
+- [x] 11. Add explicit .js/.ts extensions to all relative imports in src/core (or ship a compiled dist) so plain Node ESM import of src/core/index.ts works
 - [ ] 12. Fix shiftSeed so prev/next day buttons preserve custom seeds sensibly (or document the fallback)
 - [ ] 13. Document that best-time persistence only records wins, or record losses too
 - [ ] 14. Add a heat-pressure balance tweak (faster threshold or more embers per tick) so heat actually ends runs

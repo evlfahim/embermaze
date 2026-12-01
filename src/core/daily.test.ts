@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { generateMaze } from './maze';
-import { createRng } from './rng';
+import { generateMaze } from './maze.ts';
+import { createRng } from './rng.ts';
 
 describe('daily seed', () => {
   it('same date yields identical maze and rng sequence', () => {

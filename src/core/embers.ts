@@ -1,7 +1,7 @@
 // Ember ignition and spread rules. Pure, dependency-free.
 
-import type { Maze } from './maze';
-import { inBounds, canMove } from './maze';
+import type { Maze } from './maze.ts';
+import { inBounds, canMove } from './maze.ts';
 
 export interface EmberState {
   /** Set of lit cell indices (y * cols + x). */

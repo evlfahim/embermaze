@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { generateMaze } from './maze';
-import { createEmberState, spawnEmber, spreadEmbers, isLit } from './embers';
-import { createRng } from './rng';
+import { generateMaze } from './maze.ts';
+import { createEmberState, spawnEmber, spreadEmbers, isLit } from './embers.ts';
+import { createRng } from './rng.ts';
 
 describe('embers', () => {
   it('spawnEmber lights a cell and increments count', () => {

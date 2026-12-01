@@ -1,6 +1,6 @@
 // Deterministic maze generation (recursive backtracker). Pure, dependency-free.
 
-import { createRng } from './rng';
+import { createRng } from './rng.ts';
 
 export const WALL_N = 1;
 export const WALL_E = 2;

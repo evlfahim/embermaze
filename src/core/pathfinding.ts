@@ -1,7 +1,7 @@
 // BFS path-finding over maze corridors. Pure, dependency-free.
 
-import type { Maze } from './maze';
-import { inBounds, canMove } from './maze';
+import type { Maze } from './maze.ts';
+import { inBounds, canMove } from './maze.ts';
 
 export type Dir = 'N' | 'E' | 'S' | 'W';
 const DIRS: Dir[] = ['N', 'E', 'S', 'W'];

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hashString, mulberry32, createRng, rngInt } from './rng';
+import { hashString, mulberry32, createRng, rngInt } from './rng.ts';
 
 describe('rng', () => {
   it('hashString is deterministic and differs for different seeds', () => {

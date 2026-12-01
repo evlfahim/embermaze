@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { heatPressure, heatLevel, DEFAULT_THRESHOLDS } from './heat';
+import { heatPressure, heatLevel, DEFAULT_THRESHOLDS } from './heat.ts';
 
 describe('heat pressure', () => {
   it('computes percentage of lit cells', () => {

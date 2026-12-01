@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { generateMaze, canMove, neighbor, WALL_N, WALL_E, WALL_S, WALL_W } from './maze';
-import { findPath } from './pathfinding';
+import { generateMaze, canMove, neighbor, WALL_N, WALL_E, WALL_S, WALL_W } from './maze.ts';
+import { findPath } from './pathfinding.ts';
 
 describe('maze generation', () => {
   it('is deterministic for the same seed', () => {

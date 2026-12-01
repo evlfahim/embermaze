@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { scoreRun, formatTime } from './score';
+import { scoreRun, formatTime } from './score.ts';
 
 describe('scoreRun', () => {
   it('rewards fast wins', () => {

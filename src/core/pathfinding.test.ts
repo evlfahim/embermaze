@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { generateMaze } from './maze';
-import { findPath } from './pathfinding';
+import { generateMaze } from './maze.ts';
+import { findPath } from './pathfinding.ts';
 
 describe('pathfinding', () => {
   it('finds a path start to exit', () => {
