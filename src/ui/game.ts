@@ -3,6 +3,7 @@ import { generateMaze, canMove, neighbor, type Maze } from '../core/maze';
 import { createEmberState, spawnEmber, spreadEmbers, type EmberState } from '../core/embers';
 import { heatPressure, heatLevel, DEFAULT_THRESHOLDS } from '../core/heat';
 import { createRng } from '../core/rng';
+import { scoreRun, formatTime } from '../core/score';
 
 export interface GameOptions {
   cols?: number;
@@ -13,6 +14,9 @@ export interface GameOptions {
 type GameStatus = 'idle' | 'playing' | 'won' | 'lost';
 type Dir = 'N' | 'E' | 'S' | 'W';
 
+const EMBER_TICK_MS = 650;
+const STORAGE_KEY = 'embermaze:best:v1';
+
 function todaySeed(): string {
   const d = new Date();
   const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -20,7 +24,29 @@ function todaySeed(): string {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
-const EMBER_TICK_MS = 650;
+function shiftSeed(seed: string, days: number): string {
+  const d = new Date(`${seed}T00:00:00`);
+  if (isNaN(d.getTime())) return todaySeed();
+  d.setDate(d.getDate() + days);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+function loadBests(): Record<string, { timeMs: number; score: number }> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, { timeMs: number; score: number }>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveBests(bests: Record<string, { timeMs: number; score: number }>) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bests));
+  } catch { /* storage unavailable */ }
+}
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -40,6 +66,9 @@ export class Game {
   private touchStart: { x: number; y: number } | null = null;
   private touchStartHandler = (e: TouchEvent) => this.onTouchStart(e);
   private touchEndHandler = (e: TouchEvent) => this.onTouchEnd(e);
+  private resizeHandler = () => this.resize();
+  private lastScore = 0;
+  private lastWon = false;
 
   constructor(root: HTMLElement, opts: GameOptions = {}) {
     this.seed = opts.seed ?? todaySeed();
@@ -54,11 +83,17 @@ export class Game {
       <div class="em-shell">
         <header class="em-header">
           <h1 class="em-title">EmberMaze</h1>
-          <div class="em-seed">Daily seed <code>${this.seed}</code></div>
+          <div class="em-seed-row">
+            <button id="em-prev" class="em-btn em-btn-secondary em-btn-sm" type="button" aria-label="Previous day">‹</button>
+            <div class="em-seed">Daily seed <code>${this.seed}</code></div>
+            <button id="em-next" class="em-btn em-btn-secondary em-btn-sm" type="button" aria-label="Next day">›</button>
+          </div>
+          <input id="em-seed-input" class="em-seed-input" type="text" maxlength="32" placeholder="custom seed" aria-label="Custom seed" />
         </header>
         <div class="em-hud">
           <div class="em-hud-item"><span class="em-label">Status</span><span id="em-status" class="em-value">Ready</span></div>
           <div class="em-hud-item"><span class="em-label">Time</span><span id="em-time" class="em-value">0.0s</span></div>
+          <div class="em-hud-item"><span class="em-label">Score</span><span id="em-score" class="em-value">—</span></div>
           <div class="em-hud-item em-heat">
             <span class="em-label">Heat</span>
             <div class="em-meter"><div id="em-meter-fill" class="em-meter-fill"></div></div>
@@ -76,33 +111,64 @@ export class Game {
           <button id="em-start" class="em-btn" type="button">Start</button>
           <button id="em-restart" class="em-btn em-btn-secondary" type="button">Restart</button>
         </div>
+        <div id="em-summary" class="em-summary" hidden></div>
         <p class="em-hint">Arrow keys / WASD to move · swipe or use the pad · reach the exit before the maze closes in</p>
       </div>`;
 
-    this.canvas = root.querySelector<HTMLCanvasElement>('#em-canvas')!;
-    this.ctx = this.canvas.getContext('2d')!;
-    this.hud = root;
+        this.canvas = root.querySelector<HTMLCanvasElement>('#em-canvas')!;
+        this.ctx = this.canvas.getContext('2d')!;
+        this.hud = root;
 
-    root.querySelector<HTMLButtonElement>('#em-start')!.addEventListener('click', () => this.start());
-    root.querySelector<HTMLButtonElement>('#em-restart')!.addEventListener('click', () => this.restart());
-    root.querySelectorAll<HTMLButtonElement>('.em-dpad-btn').forEach((btn) => {
-      btn.addEventListener('click', () => this.move(btn.dataset.dir as Dir));
-    });
+        root.querySelector<HTMLButtonElement>('#em-start')!.addEventListener('click', () => this.start());
+        root.querySelector<HTMLButtonElement>('#em-restart')!.addEventListener('click', () => this.restart());
+        root.querySelector<HTMLButtonElement>('#em-prev')!.addEventListener('click', () => this.setSeed(shiftSeed(this.seed, -1)));
+        root.querySelector<HTMLButtonElement>('#em-next')!.addEventListener('click', () => this.setSeed(shiftSeed(this.seed, 1)));
+        const seedInput = root.querySelector<HTMLInputElement>('#em-seed-input')!;
+        seedInput.addEventListener('change', () => {
+          const v = seedInput.value.trim();
+          if (v && v !== this.seed) this.setSeed(v);
+          seedInput.value = '';
+        });
+        root.querySelectorAll<HTMLButtonElement>('.em-dpad-btn').forEach((btn) => {
+          btn.addEventListener('click', () => this.move(btn.dataset.dir as Dir));
+        });
 
-    window.addEventListener('keydown', this.keyHandler);
-    this.canvas.addEventListener('touchstart', this.touchStartHandler, { passive: false });
-    this.canvas.addEventListener('touchend', this.touchEndHandler, { passive: false });
+        window.addEventListener('keydown', this.keyHandler);
+        this.canvas.addEventListener('touchstart', this.touchStartHandler, { passive: false });
+        this.canvas.addEventListener('touchend', this.touchEndHandler, { passive: false });
 
-    this.resize();
-    window.addEventListener('resize', () => this.resize());
-    this.render();
-  }
+        this.resize();
+        window.addEventListener('resize', this.resizeHandler);
+        this.render();
+        this.updateHud();
+        this.renderSummary();
+      }
 
   destroy() {
     cancelAnimationFrame(this.raf);
     window.removeEventListener('keydown', this.keyHandler);
+    window.removeEventListener('resize', this.resizeHandler);
     this.canvas.removeEventListener('touchstart', this.touchStartHandler);
     this.canvas.removeEventListener('touchend', this.touchEndHandler);
+  }
+
+  private setSeed(seed: string) {
+    cancelAnimationFrame(this.raf);
+    this.seed = seed;
+    this.maze = generateMaze(this.maze.cols, this.maze.rows, this.seed);
+    this.embers = createEmberState();
+    this.player = { ...this.maze.start };
+    this.elapsed = 0;
+    this.emberRng = createRng(`${this.seed}-embers`);
+    this.status = 'idle';
+    this.lastScore = 0;
+    this.lastWon = false;
+    const code = this.hud.querySelector('.em-seed code');
+    if (code) code.textContent = this.seed;
+    this.setStatus('Ready');
+    this.updateHud();
+    this.render();
+    this.renderSummary();
   }
 
   private resize() {
@@ -142,6 +208,7 @@ export class Game {
     this.setStatus('Ready');
     this.updateHud();
     this.render();
+    this.renderSummary();
   }
 
   private resetRun() {
@@ -150,6 +217,8 @@ export class Game {
     this.player = { ...this.maze.start };
     this.elapsed = 0;
     this.emberRng = createRng(`${this.seed}-embers`);
+    this.lastScore = 0;
+    this.lastWon = false;
   }
 
   private tickEmbers(now: number) {
@@ -160,16 +229,34 @@ export class Game {
     const total = this.maze.cols * this.maze.rows;
     const pressure = heatPressure(this.embers.lit.size, total);
     if (pressure >= DEFAULT_THRESHOLDS.max) {
-      this.status = 'lost';
-      this.setStatus('Lost — maze closed in');
-      cancelAnimationFrame(this.raf);
+      this.finishRun(false, 'Lost — maze closed in');
       return;
     }
-    // Player standing on a lit cell is caught by the heat.
     if (this.embers.lit.has(this.player.y * this.maze.cols + this.player.x)) {
-      this.status = 'lost';
-      this.setStatus('Lost — caught by embers');
-      cancelAnimationFrame(this.raf);
+      this.finishRun(false, 'Lost — caught by embers');
+    }
+  }
+
+  private finishRun(won: boolean, text: string) {
+    this.status = won ? 'won' : 'lost';
+    this.lastWon = won;
+    const total = this.maze.cols * this.maze.rows;
+    const heat = heatPressure(this.embers.lit.size, total);
+    this.lastScore = scoreRun({ won, timeMs: this.elapsed, heat });
+    this.setStatus(text);
+    this.updateHud();
+    this.recordBest();
+    this.renderSummary();
+    cancelAnimationFrame(this.raf);
+  }
+
+  private recordBest() {
+    if (!this.lastWon) return;
+    const bests = loadBests();
+    const prev = bests[this.seed];
+    if (!prev || this.elapsed < prev.timeMs) {
+      bests[this.seed] = { timeMs: this.elapsed, score: this.lastScore };
+      saveBests(bests);
     }
   }
 
@@ -213,9 +300,7 @@ export class Game {
     if (!next) return;
     this.player = next;
     if (this.player.x === this.maze.exit.x && this.player.y === this.maze.exit.y) {
-      this.status = 'won';
-      this.setStatus('Won!');
-      cancelAnimationFrame(this.raf);
+      this.finishRun(true, 'Won!');
     }
     this.updateHud();
     this.render();
@@ -228,7 +313,9 @@ export class Game {
 
   private updateHud() {
     const t = this.hud.querySelector('#em-time');
-    if (t) t.textContent = `${(this.elapsed / 1000).toFixed(1)}s`;
+    if (t) t.textContent = formatTime(this.elapsed);
+    const s = this.hud.querySelector('#em-score');
+    if (s) s.textContent = this.status === 'won' || this.status === 'lost' ? String(this.lastScore) : '—';
     const total = this.maze.cols * this.maze.rows;
     const pressure = heatPressure(this.embers.lit.size, total);
     const fill = this.hud.querySelector<HTMLElement>('#em-meter-fill');
@@ -239,6 +326,24 @@ export class Game {
       fill.dataset.level = lvl;
     }
     if (val) val.textContent = `${Math.round(pressure)}%`;
+  }
+
+  private renderSummary() {
+    const el = this.hud.querySelector<HTMLElement>('#em-summary');
+    if (!el) return;
+    const bests = loadBests();
+    const best = bests[this.seed];
+    const parts: string[] = [];
+    if (this.status === 'won' || this.status === 'lost') {
+      parts.push(`<div class="em-summary-line"><strong>${this.lastWon ? 'Victory' : 'Run over'}</strong> · ${formatTime(this.elapsed)} · score <strong>${this.lastScore}</strong></div>`);
+    }
+    if (best) {
+      parts.push(`<div class="em-summary-line em-summary-best">Best for ${this.seed}: ${formatTime(best.timeMs)} · score ${best.score}</div>`);
+    } else {
+      parts.push(`<div class="em-summary-line em-summary-best">No best time yet for ${this.seed}</div>`);
+    }
+    el.innerHTML = parts.join('');
+    el.hidden = false;
   }
 
   private render() {

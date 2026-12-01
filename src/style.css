@@ -44,3 +44,10 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 .em-dpad-btn { font-size: 18px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; touch-action: manipulation; }
 .em-dpad-btn:active { background: var(--accent); color: #1a0f08; }
 @media (hover: hover) and (pointer: fine) { .em-dpad { display: none; } }
+
+.em-seed-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+.em-btn-sm { padding: 4px 12px; font-size: 18px; line-height: 1; }
+.em-seed-input { margin-top: 8px; width: 100%; max-width: 260px; align-self: center; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; font-family: var(--mono); font-size: 13px; }
+.em-summary { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.em-summary-line { color: var(--text); }
+.em-summary-best { color: var(--muted); font-family: var(--mono); font-size: 12px; }
